@@ -1,2 +1,2 @@
 # first-repo
-this is only for learning 
+My first automated CI/CD pipeline using GitHub and Jenkins.
