@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -6,47 +5,51 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out GitHub repository'
-                checkout scm
+                echo 'Source code checked out from GitHub'
             }
         }
 
-        stage('Verify Code') {
+        stage('Verify Files') {
             steps {
-                sh 'pwd'
                 sh 'ls -la'
-                sh 'git log -1 --oneline'
+                sh 'test -f Dockerfile'
+                sh 'test -f index.html'
             }
         }
 
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Building application'
-                sh 'echo "Application build successful"'
+                sh 'docker build -t devops-web:2.0 .'
             }
         }
 
-        stage('Test') {
+        stage('Stop Old Container') {
             steps {
-                echo 'Running application tests'
-                sh 'test -f Jenkinsfile'
+                sh 'docker rm -f devops-web || true'
             }
         }
 
-        stage('Complete') {
+        stage('Deploy Container') {
             steps {
-                echo 'GitHub to Jenkins pipeline completed!'
+                sh 'docker run -d --name devops-web -p 127.0.0.1:8081:80 devops-web:2.0'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'docker ps'
+                sh 'curl -f http://localhost:8081'
             }
         }
     }
 
     post {
         success {
-            echo 'CI Pipeline SUCCESS'
+            echo 'Docker application deployed successfully!'
         }
 
         failure {
-            echo 'CI Pipeline FAILED'
+            echo 'Docker deployment failed!'
         }
     }
 }
